@@ -1,0 +1,256 @@
+import requests
+import streamlit as st
+from premium_loader import premium_loader
+
+
+def logout():
+    st.session_state.clear()
+    st.rerun()
+
+
+def auth_guard(api_url):
+
+    if st.session_state.get("access_token"):
+
+        try:
+            response = requests.get(
+                f"{api_url}/auth/me",
+                headers={
+                    "Authorization":
+                    f"Bearer {st.session_state.access_token}"
+                },
+                timeout=10
+            )
+
+            if response.status_code == 200:
+                st.session_state.user = response.json()
+                return
+
+            if response.status_code == 401:
+                st.session_state.clear()
+                st.session_state.auth_notice = (
+                    "Session expired. Please sign in again."
+                )
+                st.rerun()
+
+            st.error("Unable to validate your session.")
+            st.stop()
+
+        except requests.RequestException:
+            st.error("The service is temporarily unavailable.")
+            st.stop()
+
+    st.markdown("""
+    <style>
+    [data-testid="stSidebar"],
+    [data-testid="stSidebarCollapsedControl"] {
+        display: none !important;
+    }
+
+    .auth-brand {
+        text-align: center;
+        font-size: 40px;
+        letter-spacing: -1.5px;
+        font-weight: 800;
+        color: #f8fafc;
+        margin-top: 25px;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    [data-testid="stForm"] {
+        background: #111d30;
+        border: 1px solid #26364c;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 18px 60px rgba(0,0,0,.25);
+    }
+
+    .stFormSubmitButton button {
+        background: linear-gradient(
+            110deg, #2563eb, #1d4ed8
+        );
+        color: white;
+        border: none;
+        border-radius: 10px;
+        min-height: 48px;
+        font-weight: 600;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    left, center, right = st.columns([1, 2, 1])
+
+    with center:
+
+        st.markdown(
+            '<div class="auth-brand">🛡️ ClaimGuard AI</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            '<div class="auth-subtitle">'
+            'EVIDENCE INTELLIGENCE · VERIFY BEFORE YOU TRUST'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
+        notice = st.session_state.pop("auth_notice", None)
+
+        if notice:
+            st.warning(notice)
+
+        if st.session_state.pop("registration_success", False):
+            st.session_state.auth_mode = "Sign In"
+            st.success("Account created successfully! Please sign in.")
+
+        mode = st.radio(
+            "Authentication",
+            ["Sign In", "Create Account"],
+            horizontal=True,
+            key="auth_mode",
+            label_visibility="collapsed"
+        )
+
+        if mode == "Sign In":
+
+            with st.form("login_form"):
+
+                st.subheader("Welcome back")
+
+                st.caption(
+                    "Sign in to your investigation workspace."
+                )
+
+                email = st.text_input(
+                    "Email address",
+                    placeholder="you@example.com",
+                    value=st.session_state.get("registered_email", "")
+                )
+
+                password = st.text_input(
+                    "Password",
+                    type="password"
+                )
+
+                submitted = st.form_submit_button(
+                    "Sign In →",
+                    use_container_width=True
+                )
+
+            if submitted:
+
+                if not email.strip() or not password:
+                    st.warning("Enter email and password.")
+
+                else:
+                    try:
+                        with premium_loader("Securing your workspace", "Establishing secure access to your account..."):
+
+                            response = requests.post(
+                                f"{api_url}/auth/login",
+                                json={
+                                    "email": email.strip(),
+                                    "password": password
+                                },
+                                timeout=15
+                            )
+
+                        if response.status_code == 200:
+
+                            token = response.json()["access_token"]
+
+                            st.session_state.clear()
+                            st.session_state.access_token = token
+                            st.rerun()
+
+                        elif response.status_code == 401:
+                            st.error("Invalid email or password.")
+
+                        else:
+                            st.error("Login failed. Check your details.")
+
+                    except requests.RequestException:
+                        st.error("The service is temporarily unavailable. Please try again.")
+
+        else:
+
+            with st.form("signup_form"):
+
+                st.subheader("Create your account")
+
+                st.caption(
+                    "Start your evidence intelligence journey."
+                )
+
+                full_name = st.text_input("Full name")
+
+                email = st.text_input("Email address")
+
+                password = st.text_input(
+                    "Password",
+                    type="password"
+                )
+
+                confirm = st.text_input(
+                    "Confirm password",
+                    type="password"
+                )
+
+                submitted = st.form_submit_button(
+                    "Create Account →",
+                    use_container_width=True
+                )
+
+            if submitted:
+
+                if len(full_name.strip()) < 2:
+                    st.warning("Enter your full name.")
+
+                elif not email.strip():
+                    st.warning("Enter your email.")
+
+                elif len(password) < 8:
+                    st.warning("Use at least 8 characters.")
+
+                elif password != confirm:
+                    st.error("Passwords do not match.")
+
+                else:
+                    try:
+                        with premium_loader("Creating your workspace", "Preparing your personal intelligence workspace..."):
+
+                            response = requests.post(
+                                f"{api_url}/auth/register",
+                                json={
+                                    "full_name": full_name.strip(),
+                                    "email": email.strip(),
+                                    "password": password
+                                },
+                                timeout=15
+                            )
+
+                        if response.status_code == 201:
+                            st.session_state.registered_email = email.strip()
+                            st.session_state.registration_success = True
+                            st.rerun()
+
+                        elif response.status_code == 409:
+                            st.error("Email already registered.")
+
+                        else:
+                            st.error("Registration failed. Check your details.")
+
+                    except requests.RequestException:
+                        st.error("The service is temporarily unavailable. Please try again.")
+
+        st.divider()
+        st.caption("Your personal investigation workspace")
+        st.caption("ClaimGuard AI · Verify before you trust.")
+
+    st.stop()

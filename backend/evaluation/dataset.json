@@ -1,0 +1,27 @@
+[
+    {
+        "id": 1,
+        "claim": "The Earth is flat.",
+        "expected_verdict": "FALSE"
+    },
+    {
+        "id": 2,
+        "claim": "The Earth revolves around the Sun.",
+        "expected_verdict": "SUPPORTED"
+    },
+    {
+        "id": 3,
+        "claim": "The capital of India is New Delhi.",
+        "expected_verdict": "SUPPORTED"
+    },
+    {
+        "id": 4,
+        "claim": "Humans have landed on Mars.",
+        "expected_verdict": "FALSE"
+    },
+    {
+        "id": 5,
+        "claim": "A secret underground city exists beneath Mount Everest.",
+        "expected_verdict": "UNVERIFIED"
+    }
+]
