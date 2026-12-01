@@ -1,7 +1,12 @@
 import time
 from groq import RateLimitError
 
-def invoke_with_retry(model, prompt, max_attempts=2):
+
+def invoke_with_retry(model, prompt, max_attempts=3):
+
+    max_retry_delay = 60
+    max_total_wait = 90
+    total_wait = 0
 
     for attempt in range(max_attempts):
 
@@ -31,12 +36,22 @@ def invoke_with_retry(model, prompt, max_attempts=2):
             except (TypeError, ValueError):
                 delay = 5 * (2 ** attempt)
 
-            if delay > 5:
+            delay += 1
+
+            if (
+                delay > max_retry_delay
+                or total_wait + delay > max_total_wait
+            ):
                 print(
                     f"Groq quota exceeded. "
                     f"Retry after {delay}s."
                 )
                 raise
 
-            print(f"Rate limit: retrying in {delay}s")
+            print(
+                f"Rate limit: retrying in {delay}s "
+                f"(attempt {attempt + 2}/{max_attempts})"
+            )
+
             time.sleep(delay)
+            total_wait += delay
