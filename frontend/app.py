@@ -333,9 +333,8 @@ def show_verdict(result, report_key="current"):
 
     c3.metric("Claims Analyzed", len(verdicts))
 
-    from pdf_report import generate_pdf
-
     try:
+        from pdf_report import generate_pdf
         pdf_data = generate_pdf(result)
 
         st.download_button(
