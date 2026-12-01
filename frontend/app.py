@@ -19,6 +19,14 @@ st.set_page_config(
 
 st.html("""
 <style>
+
+/* Disable Streamlit screen dimming during processing */
+[data-stale="true"] {
+    opacity: 1 !important;
+    filter: none !important;
+    transition: none !important;
+}
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 .stApp {
