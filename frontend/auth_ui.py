@@ -1,6 +1,5 @@
 import requests
 import streamlit as st
-from premium_loader import premium_loader
 
 
 def logout():
@@ -146,16 +145,15 @@ def auth_guard(api_url):
 
                 else:
                     try:
-                        with premium_loader("Securing your workspace", "Establishing secure access to your account..."):
 
-                            response = requests.post(
-                                f"{api_url}/auth/login",
-                                json={
-                                    "email": email.strip(),
-                                    "password": password
-                                },
-                                timeout=90
-                            )
+                        response = requests.post(
+                            f"{api_url}/auth/login",
+                            json={
+                                "email": email.strip(),
+                                "password": password
+                            },
+                            timeout=90
+                        )
 
                         if response.status_code == 200:
 
@@ -219,17 +217,16 @@ def auth_guard(api_url):
 
                 else:
                     try:
-                        with premium_loader("Creating your workspace", "Preparing your personal intelligence workspace..."):
 
-                            response = requests.post(
-                                f"{api_url}/auth/register",
-                                json={
-                                    "full_name": full_name.strip(),
-                                    "email": email.strip(),
-                                    "password": password
-                                },
-                                timeout=90
-                            )
+                        response = requests.post(
+                            f"{api_url}/auth/register",
+                            json={
+                                "full_name": full_name.strip(),
+                                "email": email.strip(),
+                                "password": password
+                            },
+                            timeout=90
+                        )
 
                         if response.status_code == 201:
                             st.session_state.registered_email = email.strip()
