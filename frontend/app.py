@@ -17,7 +17,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-st.markdown("""
+st.html("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -200,7 +200,7 @@ footer {
 .cg-source {font-size:15px;font-weight:600;line-height:1.5;color:#e2e8f0;}
 .cg-meta {font-size:12px;color:#9caec5;margin:8px 0;}
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
 auth_guard(API_URL)
@@ -270,18 +270,18 @@ def backend_online():
 
 def hero(label, title, description):
 
-    st.markdown(f"""
+    st.html(f"""
     <div class="hero">
         <div class="eyebrow">{label}</div>
         <div class="hero-title">{title}</div>
         <div class="hero-description">{description}</div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 def pipeline():
 
-    st.markdown("""
+    st.html("""
     <div class="pipeline">
         <div class="pipeline-step">01<br>Extract Claims</div>
         <div class="pipeline-step">02<br>Plan Research</div>
@@ -289,7 +289,7 @@ def pipeline():
         <div class="pipeline-step">04<br>Verify Sources</div>
         <div class="pipeline-step">05<br>Final Verdict</div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 def show_verdict(result):
@@ -332,7 +332,7 @@ def show_verdict(result):
                      "UNVERIFIED": "#93c5fd"}
             tone = tones.get(verdict, "#93c5fd")
             label = escape(str(verdict).replace("_", " "))
-            st.markdown(f'<div class="cg-verdict" style="--tone:{tone}">{label}</div>', unsafe_allow_html=True)
+            st.html(f'<div class="cg-verdict" style="--tone:{tone}">{label}</div>')
 
             st.markdown("**Evidence Analysis**")
             st.write(item.get("explanation", ""))
@@ -363,9 +363,7 @@ def show_verdict(result):
                         st.caption("🌐 WEB EVIDENCE")
 
                     st.markdown(
-                        f'<div class="cg-source">{title}</div>',
-                        unsafe_allow_html=True
-                    )
+                        f'<div class="cg-source">{title}</div>')
 
                     a, b = st.columns(2)
 
@@ -397,7 +395,7 @@ def show_verdict(result):
 
 
 
-st.markdown("""
+st.html("""
 <style>
 .stAppDeployButton,
 [data-testid="stAppDeployButton"],
@@ -421,11 +419,11 @@ footer {
     text-align: left !important;
 }
 </style>
-""", unsafe_allow_html=True)
+""")
 
 # SIDEBAR
 
-st.markdown("""
+st.html("""
 <style>
 [data-testid="stSidebar"] {
     background: #0D1524 !important;
@@ -547,7 +545,7 @@ st.markdown("""
     overflow-wrap: anywhere;
 }
 </style>
-""", unsafe_allow_html=True)
+""")
 
 from html import escape
 
@@ -561,7 +559,7 @@ def navigate_to(target):
 
 with st.sidebar:
 
-    st.markdown("""
+    st.html("""
     <div class="cg-sidebar-brand">
         <div class="cg-brand-icon">
             <svg width="25" height="25" viewBox="0 0 24 24"
@@ -576,7 +574,7 @@ with st.sidebar:
             <div class="cg-brand-caption">Evidence Intelligence</div>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.divider()
 
@@ -596,10 +594,8 @@ with st.sidebar:
 
     for heading, items in groups.items():
 
-        st.markdown(
-            f'<div class="cg-nav-heading">{heading}</div>',
-            unsafe_allow_html=True
-        )
+        st.html(
+            f'<div class="cg-nav-heading">{heading}</div>')
 
         for label, target, icon in items:
 
@@ -622,7 +618,7 @@ with st.sidebar:
     email = escape(str(user.get("email") or ""))
     initial = escape(str(user.get("full_name") or "U")[0].upper())
 
-    st.markdown(f"""
+    st.html(f"""
     <div class="cg-profile">
         <div class="cg-avatar">{initial}</div>
         <div style="min-width:0">
@@ -630,7 +626,7 @@ with st.sidebar:
             <div class="cg-profile-email">{email}</div>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     if st.button(
         "Sign out",
@@ -664,10 +660,8 @@ if page == "◈  Overview":
         len(st.session_state.history)
     )
 
-    st.markdown(
-        '<div class="section-label">INVESTIGATION PIPELINE</div>',
-        unsafe_allow_html=True
-    )
+    st.html(
+        '<div class="section-label">INVESTIGATION PIPELINE</div>')
 
     pipeline()
 
@@ -698,7 +692,7 @@ if page == "◈  Overview":
         icon, title, description = feature
 
         with column:
-            st.markdown(f"""
+            st.html(f"""
             <div class="agent-card">
                 <div class="agent-icon">{icon}</div>
                 <div class="agent-title">{title}</div>
@@ -706,7 +700,7 @@ if page == "◈  Overview":
                     {description}
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
     st.info(
         "Select Verify Claim from the sidebar "
@@ -752,7 +746,7 @@ elif page == "⌕  Verify Claim":
 
                 loader = st.empty()
 
-                loader.markdown("""
+                loader.html("""
                 <style>
                 .cg-loader {
                     background: linear-gradient(145deg, #0B1120, #111C30);
@@ -887,7 +881,7 @@ elif page == "⌕  Verify Claim":
                         reliable conclusions...
                     </div>
                 </div>
-                """, unsafe_allow_html=True)
+                """)
 
                 try:
                     result = api_request(
@@ -940,7 +934,7 @@ elif page == "▤  Knowledge Base":
     from html import escape
     import hashlib
 
-    st.markdown("""
+    st.html("""
     <style>
     .cg-document {
         display: flex;
@@ -1014,7 +1008,7 @@ elif page == "▤  Knowledge Base":
         .cg-doc-progress { animation: none; }
     }
     </style>
-    """, unsafe_allow_html=True)
+    """)
 
     uploaded = st.file_uploader(
         "Add a reference document",
@@ -1041,7 +1035,7 @@ elif page == "▤  Knowledge Base":
 
         already_added = document_key in completed
 
-        st.markdown(f"""
+        st.html(f"""
         <div class="cg-document">
             <div class="cg-document-icon">{file_type}</div>
             <div style="flex:1;min-width:0">
@@ -1051,7 +1045,7 @@ elif page == "▤  Knowledge Base":
                 </div>
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
         if st.button(
             "Document Added" if already_added
@@ -1074,7 +1068,7 @@ elif page == "▤  Knowledge Base":
 
                 loader = st.empty()
 
-                loader.markdown("""
+                loader.html("""
                 <div class="cg-doc-loader" role="status">
                     <div style="font-size:19px;font-weight:700;color:#F8FAFC">
                         Preparing your document
@@ -1089,7 +1083,7 @@ elif page == "▤  Knowledge Base":
                         Making your document available for future investigations...
                     </div>
                 </div>
-                """, unsafe_allow_html=True)
+                """)
 
                 try:
                     result = api_request(
@@ -1111,7 +1105,7 @@ elif page == "▤  Knowledge Base":
 
         if document_key in completed:
 
-            st.markdown(f"""
+            st.html(f"""
             <div class="cg-document">
                 <div class="cg-document-icon"
                      style="background:#123B32;color:#34D399">
@@ -1127,7 +1121,7 @@ elif page == "▤  Knowledge Base":
                 </div>
                 <div class="cg-document-ready">Ready</div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
             st.caption(
                 "Relevant information from this document "
@@ -1173,7 +1167,7 @@ elif page == "⚙  AI Agents":
 
         with columns[index % 3]:
 
-            st.markdown(f"""
+            st.html(f"""
             <div class="agent-card">
                 <div class="eyebrow">AGENT {number}</div>
                 <div class="agent-title"
@@ -1182,7 +1176,7 @@ elif page == "⚙  AI Agents":
                     {description}
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
     st.subheader("Workflow Architecture")
     pipeline()

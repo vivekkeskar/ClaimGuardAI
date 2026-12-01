@@ -19,7 +19,7 @@ def auth_guard(api_url):
                     "Authorization":
                     f"Bearer {st.session_state.access_token}"
                 },
-                timeout=10
+                timeout=90
             )
 
             if response.status_code == 200:
@@ -40,7 +40,7 @@ def auth_guard(api_url):
             st.error("The service is temporarily unavailable.")
             st.stop()
 
-    st.markdown("""
+    st.html("""
     <style>
     [data-testid="stSidebar"],
     [data-testid="stSidebarCollapsedControl"] {
@@ -82,23 +82,19 @@ def auth_guard(api_url):
         font-weight: 600;
     }
     </style>
-    """, unsafe_allow_html=True)
+    """)
 
     left, center, right = st.columns([1, 2, 1])
 
     with center:
 
-        st.markdown(
-            '<div class="auth-brand">🛡️ ClaimGuard AI</div>',
-            unsafe_allow_html=True
-        )
+        st.html(
+            '<div class="auth-brand">🛡️ ClaimGuard AI</div>')
 
-        st.markdown(
+        st.html(
             '<div class="auth-subtitle">'
             'EVIDENCE INTELLIGENCE · VERIFY BEFORE YOU TRUST'
-            '</div>',
-            unsafe_allow_html=True
-        )
+            '</div>')
 
         notice = st.session_state.pop("auth_notice", None)
 
@@ -158,7 +154,7 @@ def auth_guard(api_url):
                                     "email": email.strip(),
                                     "password": password
                                 },
-                                timeout=15
+                                timeout=90
                             )
 
                         if response.status_code == 200:
@@ -232,7 +228,7 @@ def auth_guard(api_url):
                                     "email": email.strip(),
                                     "password": password
                                 },
-                                timeout=15
+                                timeout=90
                             )
 
                         if response.status_code == 201:
