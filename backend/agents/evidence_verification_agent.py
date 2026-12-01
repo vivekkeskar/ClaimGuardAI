@@ -1,4 +1,4 @@
-from backend.services.retry_service import invoke_with_retry
+from backend.services.structured_output import invoke_structured
 import json
 from typing import Literal
 from pydantic import BaseModel
@@ -27,10 +27,7 @@ def verify_evidence(claim, evidence):
             "verified_evidence": []
         }
 
-    structured_llm = llm.with_structured_output(
-        VerificationResult,
-        method="json_schema"
-    )
+
 
     verified_evidence = []
 
@@ -69,7 +66,7 @@ def verify_evidence(claim, evidence):
         10. Do not generate a final verdict.
         """
 
-        result = invoke_with_retry(structured_llm, prompt)
+        result = invoke_structured(llm, VerificationResult, prompt)
 
         assessments = {
             item.evidence_id: item

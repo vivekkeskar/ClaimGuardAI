@@ -1,7 +1,7 @@
 import json
 from pydantic import BaseModel, Field
 from backend.services.groq_service import llm
-from backend.services.retry_service import invoke_with_retry
+from backend.services.structured_output import invoke_structured
 
 
 class ClaimExtraction(BaseModel):
@@ -15,10 +15,7 @@ class ClaimExtraction(BaseModel):
 
 def extract_claims(claim):
 
-    structured_llm = llm.with_structured_output(
-        ClaimExtraction,
-        method="json_schema"
-    )
+
 
     prompt = f"""
     You are a professional claim extraction agent.
@@ -59,7 +56,7 @@ def extract_claims(claim):
     Follow these examples strictly.
     """
 
-    result = invoke_with_retry(structured_llm, prompt)
+    result = invoke_structured(llm, ClaimExtraction, prompt)
 
     output = result.model_dump()
     output["original_claim"] = claim

@@ -2,6 +2,8 @@ from backend.services.rate_limiter import check_rate_limit
 from backend.database.history_service import save_history
 from fastapi import Depends
 from groq import RateLimitError
+from langchain_core.exceptions import OutputParserException
+from pydantic import ValidationError
 from backend.auth.dependencies import get_current_user
 import time
 import logging
@@ -71,6 +73,13 @@ def verify(
         save_history(user["id"], claim, response)
 
         return response
+
+    except (OutputParserException, ValidationError):
+        logger.warning("AI structured response validation failed")
+        raise HTTPException(
+            status_code=502,
+            detail="AI returned an invalid response. Please try again."
+        )
 
     except RateLimitError:
         raise HTTPException(

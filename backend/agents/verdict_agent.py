@@ -1,4 +1,4 @@
-from backend.services.retry_service import invoke_with_retry
+from backend.services.structured_output import invoke_structured
 import json
 from typing import Literal
 from pydantic import BaseModel
@@ -75,7 +75,7 @@ def generate_verdict(claim, evidence):
             "needs_more_research": True
         }
 
-    structured_llm = llm.with_structured_output(ClaimVerdict, method="json_schema")
+
 
     prompt = f"""
     You are a professional fact-checking agent.
@@ -105,7 +105,7 @@ def generate_verdict(claim, evidence):
     16. Cite documents when relevant to the analysis.
     """
 
-    result = invoke_with_retry(structured_llm, prompt)
+    result = invoke_structured(llm, ClaimVerdict, prompt)
 
     citations = []
 
