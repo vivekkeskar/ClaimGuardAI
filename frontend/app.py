@@ -300,7 +300,7 @@ def pipeline():
     """)
 
 
-def show_verdict(result):
+def show_verdict(result, report_key="current"):
 
     st.subheader("Investigation Report")
 
@@ -323,6 +323,26 @@ def show_verdict(result):
     )
 
     c3.metric("Claims Analyzed", len(verdicts))
+
+    from frontend.pdf_report import generate_pdf
+
+    try:
+        pdf_data = generate_pdf(result)
+
+        st.download_button(
+            "Download Investigation Report (PDF)",
+            data=pdf_data,
+            file_name="ClaimGuardAI_Investigation_Report.pdf",
+            mime="application/pdf",
+            icon=":material/download:",
+            on_click="ignore",
+            key=f"pdf_report_{report_key}"
+        )
+
+    except Exception as error:
+        print(f"PDF generation error: {error}")
+        st.warning("PDF report could not be generated.")
+
 
     for index, item in enumerate(verdicts, 1):
 
@@ -370,8 +390,7 @@ def show_verdict(result):
                     else:
                         st.caption("🌐 WEB EVIDENCE")
 
-                    st.markdown(
-                        f'<div class="cg-source">{title}</div>')
+                    st.html(f'<div class="cg-source">{title}</div>')
 
                     a, b = st.columns(2)
 
@@ -1329,7 +1348,7 @@ elif page == "◷  History":
             with st.expander(
                 f"{entry['created_at']} | {entry['claim'][:100]}"
             ):
-                show_verdict(result)
+                show_verdict(result, report_key=f"history_{record['id']}")
 
         confirm = st.checkbox(
             "I understand that deleting history is permanent."
