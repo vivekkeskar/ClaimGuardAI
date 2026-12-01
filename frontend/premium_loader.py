@@ -8,7 +8,7 @@ def premium_loader(title, description):
 
     loader = st.empty()
 
-    loader.markdown(f"""
+    loader.html(f"""
     <style>
     .cg-universal-loader {{
         background: linear-gradient(135deg,#111C2D,#0D1524);
@@ -116,7 +116,7 @@ def premium_loader(title, description):
             {escape(description)}
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     try:
         yield
