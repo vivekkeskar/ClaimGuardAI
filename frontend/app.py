@@ -20,6 +20,15 @@ st.set_page_config(
 st.html("""
 <style>
 
+[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+#MainMenu {
+    display: none !important;
+}
+
+
 /* Disable Streamlit screen dimming during processing */
 [data-stale="true"] {
     opacity: 1 !important;
@@ -324,7 +333,7 @@ def show_verdict(result, report_key="current"):
 
     c3.metric("Claims Analyzed", len(verdicts))
 
-    from frontend.pdf_report import generate_pdf
+    from pdf_report import generate_pdf
 
     try:
         pdf_data = generate_pdf(result)
