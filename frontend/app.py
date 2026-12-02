@@ -584,12 +584,30 @@ st.html("""
 
 from html import escape
 
-if "cg_active_page" not in st.session_state:
-    st.session_state.cg_active_page = "◈  Overview"
+PAGE_ROUTES = {
+    "overview": "◈  Overview",
+    "investigate": "⌕  Verify Claim",
+    "knowledge-base": "▤  Knowledge Base",
+    "history": "◷  History",
+    "architecture": "⚙  AI Agents",
+    "analytics": "▥  Evaluation",
+    "about": "ⓘ  About"
+}
+
+current_route = st.query_params.get("page", "overview")
+
+st.session_state.cg_active_page = PAGE_ROUTES.get(
+    current_route, PAGE_ROUTES["overview"]
+)
 
 
 def navigate_to(target):
     st.session_state.cg_active_page = target
+
+    for route, page_name in PAGE_ROUTES.items():
+        if page_name == target:
+            st.query_params["page"] = route
+            break
 
 
 with st.sidebar:

@@ -111,7 +111,10 @@ def generate_verdict(claim, evidence):
 
     for item in combined_evidence:
 
-        if item["evidence_id"] in result.evidence_ids:
+        if (
+            item["evidence_id"] in result.evidence_ids
+            or item in document_evidence
+        ):
 
             citations.append({
                 "evidence_id": item["evidence_id"],

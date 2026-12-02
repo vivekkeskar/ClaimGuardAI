@@ -1,13 +1,57 @@
 import requests
 import streamlit as st
+import extra_streamlit_components as stx
+from datetime import datetime, timedelta, timezone
+
+COOKIE_NAME = "cg_access_token_v2"
+
+def get_cookie_manager():
+    return stx.CookieManager(key="cg_auth_cookies")
+
 
 
 def logout():
     st.session_state.clear()
+    st.session_state.cg_cookie_action = "delete"
+    st.session_state.cg_signed_out = True
+    st.query_params.clear()
     st.rerun()
 
 
 def auth_guard(api_url):
+
+    manager = get_cookie_manager()
+    action = st.session_state.pop("cg_cookie_action", None)
+
+    if action == "delete":
+        manager.delete(COOKIE_NAME, key="cg_remove_cookie")
+
+    elif action == "save":
+        manager.set(
+            COOKIE_NAME,
+            st.session_state.access_token,
+            expires_at=datetime.now(timezone.utc)
+            + timedelta(minutes=60),
+            secure=api_url.startswith("https://"),
+            same_site="strict",
+            key="cg_write_cookie"
+        )
+
+    if not st.session_state.get("access_token"):
+        if not st.session_state.get("cg_signed_out"):
+            cookies = manager.get_all()
+
+            if cookies is None:
+                st.stop()
+
+            token = (
+                st.context.cookies.get(COOKIE_NAME)
+                or cookies.get(COOKIE_NAME)
+            )
+
+            if token:
+                st.session_state.access_token = token
+
 
     if st.session_state.get("access_token"):
 
@@ -27,6 +71,8 @@ def auth_guard(api_url):
 
             if response.status_code == 401:
                 st.session_state.clear()
+                st.session_state.cg_signed_out = True
+                st.session_state.cg_cookie_action = "delete"
                 st.session_state.auth_notice = (
                     "Session expired. Please sign in again."
                 )
@@ -159,8 +205,9 @@ def auth_guard(api_url):
 
                             token = response.json()["access_token"]
 
-                            st.session_state.clear()
+                            st.session_state.pop("cg_signed_out", None)
                             st.session_state.access_token = token
+                            st.session_state.cg_cookie_action = "save"
                             st.rerun()
 
                         elif response.status_code == 401:
