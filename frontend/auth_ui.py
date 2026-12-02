@@ -24,7 +24,12 @@ def auth_guard(api_url):
     action = st.session_state.pop("cg_cookie_action", None)
 
     if action == "delete":
-        manager.delete(COOKIE_NAME, key="cg_remove_cookie")
+        manager.cookie_manager(
+            method="delete",
+            cookie=COOKIE_NAME,
+            key="cg_remove_cookie",
+            default=False
+        )
 
     elif action == "save":
         manager.set(
@@ -40,6 +45,18 @@ def auth_guard(api_url):
     if not st.session_state.get("access_token"):
         if not st.session_state.get("cg_signed_out"):
             token = st.context.cookies.get(COOKIE_NAME)
+
+            if not token:
+                cookies = manager.cookie_manager(
+                    method="getAll",
+                    key="cg_restore_ready",
+                    default=None
+                )
+
+                if cookies is None:
+                    st.stop()
+
+                token = cookies.get(COOKIE_NAME)
 
             if token:
                 st.session_state.access_token = token
