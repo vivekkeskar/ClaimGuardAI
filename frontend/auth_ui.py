@@ -87,7 +87,7 @@ def auth_guard(api_url):
                 )
                 st.rerun()
 
-            st.error("Unable to validate your session.")
+            st.error(f"Unable to validate your session. HTTP {response.status_code}")
             st.stop()
 
         except requests.RequestException:
