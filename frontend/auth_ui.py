@@ -39,15 +39,7 @@ def auth_guard(api_url):
 
     if not st.session_state.get("access_token"):
         if not st.session_state.get("cg_signed_out"):
-            cookies = manager.get_all()
-
-            if cookies is None:
-                st.stop()
-
-            token = (
-                st.context.cookies.get(COOKIE_NAME)
-                or cookies.get(COOKIE_NAME)
-            )
+            token = st.context.cookies.get(COOKIE_NAME)
 
             if token:
                 st.session_state.access_token = token
