@@ -19,7 +19,10 @@ router = APIRouter(
 def register(request: RegisterRequest, http_request: Request):
 
     ip = http_request.client.host if http_request.client else "unknown"
-    check_rate_limit(f"register:{ip}", 3)
+    check_rate_limit(f"register-global:{ip}", 30)
+    check_rate_limit(
+        f"register:{ip}:{request.email.lower()}", 3
+    )
 
     try:
         user = register_user(
@@ -44,7 +47,10 @@ def register(request: RegisterRequest, http_request: Request):
 def login(request: LoginRequest, http_request: Request):
 
     ip = http_request.client.host if http_request.client else "unknown"
-    check_rate_limit(f"login:{ip}", 5)
+    check_rate_limit(f"login-global:{ip}", 60)
+    check_rate_limit(
+        f"login:{ip}:{request.email.lower()}", 5
+    )
 
     result = login_user(
         request.email,

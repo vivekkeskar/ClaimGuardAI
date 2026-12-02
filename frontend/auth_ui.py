@@ -223,7 +223,12 @@ def auth_guard(api_url):
                             st.error("Invalid email or password.")
 
                         else:
-                            st.error("Login failed. Check your details.")
+                            if response.status_code == 429:
+                                st.warning("Too many login attempts. Please wait one minute.")
+                            elif response.status_code == 422:
+                                st.error("Enter a valid email and password.")
+                            else:
+                                st.error("Login service unavailable. Please try again.")
 
                     except requests.RequestException:
                         st.error("The service is temporarily unavailable. Please try again.")
@@ -293,7 +298,12 @@ def auth_guard(api_url):
                             st.error("Email already registered.")
 
                         else:
-                            st.error("Registration failed. Check your details.")
+                            if response.status_code == 429:
+                                st.warning("Too many registration attempts. Please wait one minute.")
+                            elif response.status_code in (400, 422):
+                                st.error("Enter a valid email, name and password (8-128 characters).")
+                            else:
+                                st.error("Registration service unavailable. Please try again.")
 
                     except requests.RequestException:
                         st.error("The service is temporarily unavailable. Please try again.")
