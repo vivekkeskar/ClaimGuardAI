@@ -15,8 +15,6 @@ from backend.api.schemas import (
     EvaluationRequest
 )
 
-from backend.workflow.graph import verify_claim
-from backend.evaluation.evaluator import run_evaluation
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -50,6 +48,8 @@ def verify(
     start = time.perf_counter()
 
     try:
+
+        from backend.workflow.graph import verify_claim
 
         result = verify_claim(claim, user_id=user["id"])
 
@@ -106,6 +106,8 @@ def evaluate(
 
     try:
 
+        from backend.evaluation.evaluator import run_evaluation
+
         return run_evaluation(
             limit=request.limit
         )
@@ -123,10 +125,6 @@ def evaluate(
 from fastapi import UploadFile, File
 from pathlib import Path
 from uuid import uuid4
-from backend.rag.ingest import (
-    DOCUMENT_DIR,
-    ingest_single_document
-)
 
 
 @router.post("/upload", dependencies=[Depends(get_current_user)])
@@ -160,6 +158,11 @@ def upload_document(
             status_code=413,
             detail="Maximum file size is 10 MB"
         )
+
+    from backend.rag.ingest import (
+        DOCUMENT_DIR,
+        ingest_single_document
+    )
 
     user_dir = DOCUMENT_DIR / f"user_{user['id']}"
     user_dir.mkdir(parents=True, exist_ok=True)
