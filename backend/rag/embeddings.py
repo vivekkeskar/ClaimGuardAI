@@ -5,9 +5,17 @@ from functools import lru_cache
 @lru_cache(maxsize=1)
 def get_embeddings():
 
-    return HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
+    print("[RAG] Loading embedding model...", flush=True)
+
+    model = HuggingFaceEmbeddings(
+        model_name="sentence-transformers/all-MiniLM-L6-v2",
+        model_kwargs={"device": "cpu"},
+        encode_kwargs={"batch_size": 4}
     )
+
+    print("[RAG] Embedding model ready", flush=True)
+
+    return model
 
 
 if __name__ == "__main__":

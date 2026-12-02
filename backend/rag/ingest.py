@@ -88,12 +88,16 @@ def ingest_single_document(file_path, user_id):
 
         unique_chunks[chunk_id] = chunk
 
+    print("[RAG] Initializing vector store", flush=True)
     vector_store = get_vector_store(user_id)
+    print("[RAG] Indexing document chunks", flush=True)
 
     vector_store.add_documents(
         list(unique_chunks.values()),
         ids=list(unique_chunks.keys())
     )
+
+    print("[RAG] Document indexing complete", flush=True)
 
     return {
         "filename": file.name,
