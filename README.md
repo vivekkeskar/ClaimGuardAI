@@ -673,13 +673,13 @@ pytest tests/ -v
 
 ### Recorded Test Result
 
-A previous local regression test run completed with:
+The final local regression test run completed with:
 
 ```text
-41 passed, 1 warning
+41 passed, 1 warning in 2.02s
 ```
 
-This result predates the latest ONNX and lazy-loading changes. Separate local embedding and ChromaDB retrieval tests passed after those changes.
+All 41 automated tests passed after the ONNX Runtime and lazy-loading optimizations. The remaining warning is related to langchain-community deprecation.
 
 ### Evaluation Pipeline
 

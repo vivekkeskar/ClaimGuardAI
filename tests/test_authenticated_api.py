@@ -51,7 +51,7 @@ def test_verification_and_history(client):
     }
 
     with patch(
-        "backend.api.routes.verify_claim",
+        "backend.workflow.graph.verify_claim",
         return_value=mock_result
     ) as verify, patch(
         "backend.api.routes.save_history"
@@ -109,7 +109,7 @@ def test_delete_history_api(client):
 def test_verification_rate_limit(client):
 
     with patch(
-        "backend.api.routes.verify_claim",
+        "backend.workflow.graph.verify_claim",
         return_value={}
     ), patch("backend.api.routes.save_history"):
 
